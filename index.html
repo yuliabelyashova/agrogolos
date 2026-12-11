@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>АгроГолос</title>
+  <style>
+    :root {
+      --bg: #f4f6f1;
+      --card: #ffffff;
+      --ink: #1f2a1f;
+      --muted: #5b685b;
+      --line: #d9e1d4;
+      --accent: #2f6f3e;
+      --warn: #b4690e;
+      --warn-bg: #fff6e5;
+      --ok: #1f6b38;
+      --ok-bg: #e8f6ec;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 2px;
+    }
+    .header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--card);
+      border: 1px solid var(--line);
+    }
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      font-size: 17px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      cursor: pointer;
+    }
+    .icon-btn:hover { background: #edf2e8; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    button {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #f2f5ef; }
+    button.small {
+      padding: 5px 9px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+    input[type="text"], select {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .heard-box {
+      background: #f8faf6;
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      padding: 12px 14px;
+      min-height: 52px;
+      font-size: 15px;
+    }
+    .pending {
+      background: var(--warn-bg);
+      border: 1px solid #f0cf95;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+      display: none;
+    }
+    .pending.active { display: block; }
+    .pending-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .pending-grid .full { grid-column: 1 / -1; }
+    @media (max-width: 640px) {
+      .pending-grid { grid-template-columns: 1fr; }
+    }
+    .pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .pill.ok { background: var(--ok-bg); color: var(--ok); }
+    .pill.warn { background: var(--warn-bg); color: var(--warn); }
+    .hint { color: var(--muted); font-size: 12px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+    th {
+      font-size: 12px;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 28, 20, 0.42);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .slider-row {
+      display: grid;
+      grid-template-columns: 140px 1fr 56px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+    .clips {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .clip-item {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 12px;
+      background: #fafcf9;
+    }
+    .clip-item strong { display: block; margin-bottom: 4px; }
+    .clip-status { color: var(--muted); margin-bottom: 6px; }
+    .log {
+      background: #172018;
+      color: #e4efe3;
+      border-radius: 10px;
+      padding: 10px 12px;
+      height: 150px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>АгроГолос</h1>
+        <div class="subtitle">Скажите «АгроГолос …», затем «хорошо», «перезаписать» или «отмена»</div>
+      </div>
+      <div class="header-right">
+        <span class="badge" id="weatherBadge">Пермь: загружаю погоду…</span>
+        <span class="badge" id="modeBadge">Жду «АгроГолос»</span>
+        <button class="icon-btn" id="openSettingsBtn" title="Настройки" aria-label="Настройки">⚙</button>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="row">
+        <span class="pill ok" id="handsFreePill">Микрофон: запуск</span>
+        <span class="pill warn" id="voiceLockPill">Звук: кликните 1 раз по странице</span>
+        <label><input type="checkbox" id="onlineToggle" checked /> Интернет есть</label>
+      </div>
+
+      <div class="heard-box" id="heardBox">Слышу сейчас: —</div>
+
+      <div class="pending" id="pendingBox">
+        <strong>Проверьте ЦУ — скажите «хорошо», «перезаписать» или «отмена»:</strong>
+        <div class="pending-grid">
+          <label>Объект<br /><input type="text" id="editTarget" style="width:100%" /></label>
+          <label>Срок<br /><input type="text" id="editDeadline" style="width:100%" /></label>
+          <label class="full">Задача<br /><input type="text" id="editTask" style="width:100%" /></label>
+          <label>Приоритет<br />
+            <select id="editPriority" style="width:100%">
+              <option value="Обычный">Обычный</option>
+              <option value="Срочно">Срочно</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Журнал ЦУ</h2>
+        <div class="row" style="margin:0">
+          <input type="text" id="searchInput" placeholder="Поиск по объекту или задаче" />
+          <select id="statusFilter">
+            <option value="all">Все статусы</option>
+            <option value="Отправлено">Отправлено</option>
+            <option value="В очереди (офлайн)">В очереди (офлайн)</option>
+          </select>
+          <button id="exportCsvBtn">Экспорт CSV</button>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Объект</th>
+              <th>ЦУ</th>
+              <th>Срок</th>
+              <th>Приоритет</th>
+              <th>Статус</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="taskBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-label="Настройки">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 style="margin:0">Настройки</h2>
+        <button id="closeSettingsBtn">Закрыть</button>
+      </div>
+
+      <div class="row">
+        <label for="citySelect">Город погоды:</label>
+        <select id="citySelect" style="flex:1">
+          <option value="perm">Пермь</option>
+          <option value="ekb">Екатеринбург</option>
+          <option value="msk">Москва</option>
+          <option value="kzn">Казань</option>
+          <option value="krd">Краснодар</option>
+        </select>
+        <button id="refreshWeatherBtn">Обновить</button>
+      </div>
+
+      <div class="row">
+        <label for="voiceSelect">Системный голос:</label>
+        <select id="voiceSelect" style="flex:1"></select>
+      </div>
+
+      <div class="slider-row">
+        <span>Высота (pitch)</span>
+        <input type="range" id="pitchRange" min="0.45" max="1.30" step="0.05" value="0.85" />
+        <strong id="pitchVal">0.85</strong>
+      </div>
+      <div class="slider-row">
+        <span>Темп (rate)</span>
+        <input type="range" id="rateRange" min="0.65" max="1.25" step="0.05" value="0.80" />
+        <strong id="rateVal">0.80</strong>
+      </div>
+      <div class="slider-row">
+        <span>Бас аудиоклипов</span>
+        <input type="range" id="bassRange" min="0" max="16" step="1" value="3" />
+        <strong id="bassVal">+3 дБ</strong>
+      </div>
+      <div class="slider-row">
+        <span>Тембр (скорость клипа)</span>
+        <input type="range" id="clipRateRange" min="0.78" max="1.10" step="0.02" value="0.80" />
+        <strong id="clipRateVal">0.80x</strong>
+      </div>
+
+      <div class="clips">
+        <div class="clip-item">
+          <strong>Приветствие / погода</strong>
+          <div class="clip-status" id="status-greet">Системный голос</div>
+          <input type="file" accept="audio/*" data-clip="greet" style="width:100%" />
+        </div>
+        <div class="clip-item">
+          <strong>Переспрос ЦУ</strong>
+          <div class="clip-status" id="status-confirm">Системный голос</div>
+          <input type="file" accept="audio/*" data-clip="confirm" style="width:100%" />
+        </div>
+        <div class="clip-item">
+          <strong>Записано</strong>
+          <div class="clip-status" id="status-saved">Системный голос</div>
+          <input type="file" accept="audio/*" data-clip="saved" style="width:100%" />
+        </div>
+        <div class="clip-item">
+          <strong>Отмена</strong>
+          <div class="clip-status" id="status-cancel">Системный голос</div>
+          <input type="file" accept="audio/*" data-clip="cancel" style="width:100%" />
+        </div>
+      </div>
+
+      <div class="hint" style="margin-bottom:6px">Журнал диагностики</div>
+      <div class="log" id="logBox"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "agrogolos_web_tasks_v1";
+    const SETTINGS_KEY = "agrogolos_web_settings_v3";
+    const WEATHER_CACHE_KEY = "agrogolos_weather_cache_v1";
+
+    const CITIES = {
+      perm: { name: "Пермь", lat: 58.0105, lon: 56.2502 },
+      ekb: { name: "Екатеринбург", lat: 56.8389, lon: 60.6057 },
+      msk: { name: "Москва", lat: 55.7558, lon: 37.6173 },
+      kzn: { name: "Казань", lat: 55.7961, lon: 49.1064 },
+      krd: { name: "Краснодар", lat: 45.0355, lon: 38.9753 }
+    };
+
+    const WORD_NUMS = {
+      "один": "1", "одна": "1", "первая": "1", "первой": "1", "первый": "1", "первом": "1",
+      "два": "2", "две": "2", "вторая": "2", "второй": "2", "втором": "2",
+      "три": "3", "третья": "3", "третьей": "3", "третий": "3", "третьем": "3",
+      "четыре": "4", "четвертая": "4", "четвертой": "4", "четвертый": "4", "четвертом": "4",
+      "пять": "5", "пятая": "5", "пятой": "5", "пятый": "5", "пятом": "5",
+      "шесть": "6", "шестая": "6", "шестой": "6", "шестом": "6",
+      "семь": "7", "седьмая": "7", "седьмой": "7", "седьмом": "7",
+      "восемь": "8", "восьмая": "8", "восьмой": "8", "восьмом": "8",
+      "девять": "9", "девятая": "9", "девятой": "9", "девятом": "9",
+      "десять": "10", "десятая": "10", "десятой": "10", "десятом": "10"
+    };
+
+    const OBJECT_LABELS = [
+      { re: /^теплиц/i, label: "Теплица" },
+      { re: /^участ/i, label: "Участок" },
+      { re: /^сектор/i, label: "Сектор" },
+      { re: /^пол[еяю]/i, label: "Поле" },
+      { re: /^склад/i, label: "Склад" },
+      { re: /^лини/i, label: "Линия" },
+      { re: /^бригад/i, label: "Бригада" }
+    ];
+
+    const WAKE_PATTERNS = [
+      /агро\s*голос/i,
+      /агро\s*город\w*/i,
+      /агро\s*колос\w*/i,
+      /агро\s*голо\w*/i
+    ];
+    const CONFIRM_PHRASES = [
+      /^хорошо$/,
+      /^все верно$/,
+      /^верно$/,
+      /^правильно$/,
+      /^записывай$/,
+      /^подтверждаю$/,
+      /^отправляй$/,
+      /^ок$/,
+      /^окей$/
+    ];
+    const REWRITE_PATTERNS = [
+      /перезапис\w*/i,
+      /пере\s+запис\w*/i,
+      /передикту\w*/i,
+      /заново/i,
+      /исправ\w*/i,
+      /поменя\w*/i
+    ];
+    const CANCEL_PATTERNS = [
+      /^нет$/,
+      /отмен\w*/i,
+      /неправильн\w*/i,
+      /неверн\w*/i,
+      /стоп/i,
+      /отбой/i
+    ];
+    const FILLER_WORDS = new Set([
+      "прием", "алло", "слушай", "эй", "ну", "так",
+      "почему", "зачем", "что", "как", "где", "когда", "кто", "ага", "угу", "ой"
+    ]);
+    const ACTION_HINT_RE = /(закры|откры|поли|удобр|провер|почин|убер|убра|посад|собер|собра|опрыск|промы|пополн|пересчит|включ|выключ|подкорм|подвяз|проветр|подогре|охлад|замен|осмотр|постав|принес|отвез|закуп|запас)/i;
+
+    const state = {
+      tasks: loadJson(STORAGE_KEY, []),
+      settings: loadJson(SETTINGS_KEY, {
+        pitch: 0.85,
+        rate: 0.80,
+        bass: 3,
+        clipRate: 0.80,
+        voiceName: "",
+        city: "perm"
+      }),
+      weather: loadJson(WEATHER_CACHE_KEY, null),
+      pending: null,
+      confirmReadyAt: 0,
+      lastSpokenNorm: "",
+      lastSpokenTokens: [],
+      awaitingCommand: false,
+      awaitingTimer: null,
+      speaking: false,
+      muteUntil: 0,
+      speechFallbackTimer: null,
+      listening: false,
+      blockedByPolicy: false,
+      recognition: null,
+      restartTimer: null,
+      interimDecisionTimer: null,
+      lastInterimNorm: "",
+      lastActionAt: 0,
+      lastResultAt: Date.now(),
+      clips: {},
+      audioCtx: null,
+      activeUtter: null,
+      audioUnlocked: false,
+      queuedSpeech: null
+    };
+
+    const el = (id) => document.getElementById(id);
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveTasks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.tasks));
+    }
+
+    function saveSettings() {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
+    }
+
+    function log(msg) {
+      const now = new Date().toLocaleTimeString("ru-RU", { hour12: false });
+      const box = el("logBox");
+      box.textContent += `[${now}] ${msg}\n`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function setMicPill(text, warn = false) {
+      const pill = el("handsFreePill");
+      pill.textContent = text;
+      pill.className = warn ? "pill warn" : "pill ok";
+    }
+
+    function setVoicePill(text, warn = false) {
+      const pill = el("voiceLockPill");
+      pill.textContent = text;
+      pill.className = warn ? "pill warn" : "pill ok";
+    }
+
+    function weatherCodeText(code) {
+      if (code === 0) return "ясно";
+      if (code <= 3) return "облачно";
+      if (code === 45 || code === 48) return "туман";
+      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return "дождь";
+      if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "снег";
+      if (code >= 95) return "гроза";
+      return "";
+    }
+
+    function degreeWord(absVal) {
+      const mod100 = absVal % 100;
+      const mod10 = absVal % 10;
+      if (mod100 >= 11 && mod100 <= 14) return "градусов";
+      if (mod10 === 1) return "градус";
+      if (mod10 >= 2 && mod10 <= 4) return "градуса";
+      return "градусов";
+    }
+
+    function formatTempKopatych(raw) {
+      const val = Number(raw);
+      if (Number.isNaN(val)) return "0 градусов";
+      const rounded = Math.round(val);
+      const absVal = Math.abs(rounded);
+      if (rounded < 0) return `минус ${absVal} ${degreeWord(absVal)}`;
+      if (rounded > 0) return `плюс ${absVal} ${degreeWord(absVal)}`;
+      return "0 градусов";
+    }
+
+    function renderWeatherBadge() {
+      const city = CITIES[state.settings.city] || CITIES.perm;
+      if (!state.weather || typeof state.weather.temp !== "number") {
+        el("weatherBadge").textContent = `${city.name}: нет данных`;
+        return;
+      }
+      const rounded = Math.round(state.weather.temp);
+      const sign = rounded > 0 ? `+${rounded}` : `${rounded}`;
+      const cond = state.weather.cond ? `, ${state.weather.cond}` : "";
+      el("weatherBadge").textContent = `${city.name}: ${sign} °C${cond}`;
+    }
+
+    async function fetchWeather() {
+      const city = CITIES[state.settings.city] || CITIES.perm;
+      if (!el("onlineToggle").checked) {
+        renderWeatherBadge();
+        return;
+      }
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,wind_speed_10m,weather_code&timezone=auto`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const cur = data.current;
+        if (!cur || typeof cur.temperature_2m !== "number") throw new Error("empty");
+        state.weather = {
+          city: state.settings.city,
+          temp: cur.temperature_2m,
+          wind: cur.wind_speed_10m,
+          cond: weatherCodeText(cur.weather_code),
+          updatedAt: Date.now()
+        };
+        localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify(state.weather));
+        renderWeatherBadge();
+        log(`Погода (${city.name}): ${cur.temperature_2m} °C, ${state.weather.cond || "без осадков"}.`);
+      } catch (err) {
+        log(`Погода не обновилась: ${err.message}`);
+        renderWeatherBadge();
+      }
+    }
+
+    async function reportWeather() {
+      const ageMs = state.weather ? Date.now() - state.weather.updatedAt : Infinity;
+      if (!state.weather || state.weather.city !== state.settings.city || ageMs > 10 * 60 * 1000) {
+        await fetchWeather();
+      }
+      const city = CITIES[state.settings.city] || CITIES.perm;
+      if (!state.weather || typeof state.weather.temp !== "number") {
+        speak("Эх, укуси меня пчела! Погоду сейчас не достал, проверь интернет.", "greet");
+        return;
+      }
+      const tempText = formatTempKopatych(state.weather.temp);
+      const condText = state.weather.cond ? `, ${state.weather.cond}` : "";
+      speak(`Эх, укуси меня пчела! В городе ${city.name} сейчас ${tempText}${condText}.`, "greet");
+    }
+
+    function normalizeText(text) {
+      return text
+        .toLowerCase()
+        .replaceAll("ё", "е")
+        .replace(/[^a-zа-я0-9:\s№]/gi, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function extractWake(norm) {
+      for (const pattern of WAKE_PATTERNS) {
+        const match = pattern.exec(norm);
+        if (match) {
+          return {
+            matched: true,
+            after: norm.slice(match.index + match[0].length).trim()
+          };
+        }
+      }
+      return { matched: false, after: "" };
+    }
+
+    function stripLeadIn(text) {
+      let out = text.trim();
+      let prev = "";
+      while (out !== prev) {
+        prev = out;
+        out = out
+          .replace(/^(?:прием|слушай|пожалуйста|нужно\s+записать|надо\s+записать|запиши\s+цу|записать\s+цу|запиши|записать|задачу|цу)\s+/i, "")
+          .trim();
+      }
+      return out;
+    }
+
+    function normalizeObjectName(kindRaw, numRaw) {
+      const entry = OBJECT_LABELS.find((item) => item.re.test(kindRaw));
+      const base = entry ? entry.label : capitalize(kindRaw);
+      const key = String(numRaw).toLowerCase().trim();
+      const num = WORD_NUMS[key] || key;
+      return `${base} №${num}`;
+    }
+
+    function formatDeadline24(prep, hourRaw, minRaw, periodRaw) {
+      let hour = Number(hourRaw);
+      const mins = minRaw ? String(minRaw).padStart(2, "0") : "00";
+      const period = (periodRaw || "").toLowerCase();
+
+      if (period === "вечера" || period === "дня") {
+        if (hour >= 1 && hour <= 11) hour += 12;
+      } else if (period === "ночи") {
+        if (hour === 12) hour = 0;
+      } else if (period !== "утра") {
+        if (hour >= 1 && hour <= 7) hour += 12;
+      }
+
+      const hh = String(hour).padStart(2, "0");
+      return `${prep.toLowerCase()} ${hh}:${mins}`;
+    }
+
+    function parseCommandBody(rawBody) {
+      let text = stripLeadIn(normalizeText(rawBody));
+      if (!text) return null;
+
+      let priority = "Обычный";
+      if (/(?:^|\s)(срочно|немедленно|авария)(?=\s|$)/i.test(text)) {
+        priority = "Срочно";
+        text = text.replace(/(?:^|\s)(срочно|немедленно|авария)(?=\s|$)/gi, " ").trim();
+      }
+
+      let target = "Не указан";
+      const objMatch = text.match(/(?:в\s+|на\s+)?(теплиц[аеуы]?|участ(?:ок|ке|ка)|сектор[еа]?|пол[еяю]|склад[еа]?|лини[июя]|бригад[аеуы])\s*(?:номер\s*|№\s*)?([0-9]+|[а-я]+)/i);
+      if (objMatch) {
+        target = normalizeObjectName(objMatch[1], objMatch[2]);
+        text = (text.slice(0, objMatch.index) + " " + text.slice(objMatch.index + objMatch[0].length)).trim();
+      }
+
+      const deadlineParts = [];
+      const dayMatch = text.match(/(?:^|\s)(сегодня|завтра|послезавтра)(?=\s|$)/i);
+      if (dayMatch) {
+        deadlineParts.push(dayMatch[1].toLowerCase());
+        text = (text.slice(0, dayMatch.index) + " " + text.slice(dayMatch.index + dayMatch[0].length)).trim();
+      }
+
+      const clockMatch = text.match(/(?:^|\s)(до|к|в)\s+([0-9]{1,2})(?::([0-9]{2}))?(?:\s+(утра|дня|вечера|ночи))?(?=\s|$)/i);
+      if (clockMatch) {
+        deadlineParts.push(formatDeadline24(clockMatch[1], clockMatch[2], clockMatch[3], clockMatch[4]));
+        text = (text.slice(0, clockMatch.index) + " " + text.slice(clockMatch.index + clockMatch[0].length)).trim();
+      }
+
+      const deadline = deadlineParts.length ? deadlineParts.join(", ") : "Не указан";
+
+      const words = stripLeadIn(text)
+        .replace(/\s+/g, " ")
+        .replace(/^[,.\-\s]+|[,.\-\s]+$/g, "")
+        .split(" ")
+        .filter(Boolean);
+
+      if (!words.length) return null;
+      if (words.length === 1 && FILLER_WORDS.has(words[0])) return null;
+
+      const task = words.join(" ");
+      return { target, task: capitalize(task), deadline, priority };
+    }
+
+    function looksLikeTask(parsed) {
+      if (!parsed) return false;
+      if (parsed.target !== "Не указан" || parsed.deadline !== "Не указан") return true;
+      const words = parsed.task.split(/\s+/).filter(Boolean);
+      return words.length >= 2 && ACTION_HINT_RE.test(parsed.task);
+    }
+
+    function capitalize(str) {
+      return str ? str.charAt(0).toUpperCase() + str.slice(1) : "";
+    }
+
+    function pickDefaultVoice(voices) {
+      return (
+        voices.find((v) => /pavel/i.test(v.name) && /ru/i.test(v.lang)) ||
+        voices.find((v) => /ru/i.test(v.lang) && !/irina/i.test(v.name)) ||
+        voices.find((v) => /ru/i.test(v.lang)) ||
+        voices[0] ||
+        null
+      );
+    }
+
+    function loadVoices() {
+      if (!("speechSynthesis" in window)) return;
+      const voices = speechSynthesis.getVoices();
+      const select = el("voiceSelect");
+      const sorted = [...voices].sort((a, b) => {
+        const aRu = /ru/i.test(a.lang) ? 0 : 1;
+        const bRu = /ru/i.test(b.lang) ? 0 : 1;
+        return aRu - bRu;
+      });
+      select.innerHTML = "";
+      for (const v of sorted) {
+        const opt = document.createElement("option");
+        opt.value = v.name;
+        opt.textContent = `${v.name} (${v.lang})`;
+        select.appendChild(opt);
+      }
+      if (state.settings.voiceName && sorted.some((v) => v.name === state.settings.voiceName)) {
+        select.value = state.settings.voiceName;
+      } else {
+        const def = pickDefaultVoice(sorted);
+        if (def) {
+          select.value = def.name;
+          state.settings.voiceName = def.name;
+        }
+      }
+    }
+
+    function beginSoftMute(estimatedMs = 4500) {
+      state.speaking = true;
+      state.muteUntil = Date.now() + estimatedMs;
+      if (state.pending) {
+        state.confirmReadyAt = Math.min(state.muteUntil + 350, Date.now() + 4500);
+      }
+      clearTimeout(state.speechFallbackTimer);
+      setMicPill("Говорю (эхо-фильтр)", true);
+      state.speechFallbackTimer = setTimeout(finishSoftMute, estimatedMs);
+    }
+
+    function finishSoftMute() {
+      clearTimeout(state.speechFallbackTimer);
+      state.speaking = false;
+      state.activeUtter = null;
+      state.muteUntil = Date.now() + 900;
+      if (state.pending) {
+        state.confirmReadyAt = Date.now() + 400;
+      }
+      if (state.listening) {
+        setMicPill("Микрофон: слушаю");
+      } else if (!state.blockedByPolicy) {
+        scheduleRestart(250);
+      }
+    }
+
+    function playClip(clipKey) {
+      const url = state.clips[clipKey];
+      if (!url) return false;
+      try {
+        if (!state.audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          state.audioCtx = new Ctx();
+        }
+        if (state.audioCtx.state === "suspended") state.audioCtx.resume();
+        const audio = new Audio(url);
+        audio.preservesPitch = false;
+        audio.playbackRate = state.settings.clipRate;
+        const src = state.audioCtx.createMediaElementSource(audio);
+        const lowShelf = state.audioCtx.createBiquadFilter();
+        lowShelf.type = "lowshelf";
+        lowShelf.frequency.value = 180;
+        lowShelf.gain.value = state.settings.bass;
+        src.connect(lowShelf);
+        lowShelf.connect(state.audioCtx.destination);
+        beginSoftMute(8000);
+        audio.onended = finishSoftMute;
+        audio.onerror = finishSoftMute;
+        audio.play().catch(finishSoftMute);
+        return true;
+      } catch {
+        finishSoftMute();
+        return false;
+      }
+    }
+
+    function unlockAudio() {
+      if (state.audioCtx && state.audioCtx.state === "suspended") {
+        state.audioCtx.resume().catch(() => {});
+      }
+      if (!state.audioUnlocked && "speechSynthesis" in window) {
+        try {
+          const warm = new SpeechSynthesisUtterance(" ");
+          warm.volume = 0;
+          warm.lang = "ru-RU";
+          speechSynthesis.speak(warm);
+        } catch {}
+      }
+      state.audioUnlocked = true;
+      setVoicePill("Звук: включён");
+
+      if (state.queuedSpeech) {
+        const pendingSpeech = state.queuedSpeech;
+        state.queuedSpeech = null;
+        speak(pendingSpeech.text, pendingSpeech.clipKey, true);
+      }
+    }
+
+    function speak(text, clipKey = null, skipLog = false) {
+      if (!skipLog) log(`Копатыч: ${text}`);
+      const norm = normalizeText(text);
+      state.lastSpokenNorm = norm;
+      state.lastSpokenTokens = norm.split(" ").filter((w) => w.length >= 3);
+      if (clipKey && playClip(clipKey)) return;
+      if (!("speechSynthesis" in window)) return;
+
+      const rateFactor = 0.8 / Math.max(0.6, state.settings.rate || 0.8);
+      const estimatedMs = Math.max(2000, Math.min(9500, Math.round(text.length * 85 * rateFactor)));
+      beginSoftMute(estimatedMs);
+
+      try {
+        if (speechSynthesis.speaking || speechSynthesis.pending) {
+          speechSynthesis.cancel();
+        }
+        if (speechSynthesis.paused) speechSynthesis.resume();
+
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "ru-RU";
+        utter.volume = 1;
+        utter.pitch = state.settings.pitch;
+        utter.rate = state.settings.rate;
+
+        const voices = speechSynthesis.getVoices();
+        const chosen =
+          voices.find((v) => v.name === el("voiceSelect").value) ||
+          pickDefaultVoice(voices);
+        if (chosen) utter.voice = chosen;
+
+        state.activeUtter = utter;
+        utter.onstart = () => {
+          state.audioUnlocked = true;
+          setVoicePill("Звук: включён");
+        };
+        utter.onend = finishSoftMute;
+        utter.onerror = (e) => {
+          if (e.error === "not-allowed") {
+            state.audioUnlocked = false;
+            state.queuedSpeech = { text, clipKey };
+            setVoicePill("Звук: кликните 1 раз по странице", true);
+          } else {
+            log(`Озвучка: ${e.error || "ошибка"}`);
+          }
+          finishSoftMute();
+        };
+        setTimeout(() => speechSynthesis.speak(utter), 60);
+      } catch (err) {
+        log(`Озвучка: ${err.message}`);
+        finishSoftMute();
+      }
+    }
+
+    function resetRecognitionSession() {
+      clearTimeout(state.interimDecisionTimer);
+      state.lastInterimNorm = "";
+      if (!state.recognition || state.blockedByPolicy) return;
+      try {
+        state.recognition.stop();
+      } catch {}
+      scheduleRestart(250);
+    }
+
+    function clearAwaitingWindow() {
+      state.awaitingCommand = false;
+      clearTimeout(state.awaitingTimer);
+      if (!state.pending) el("modeBadge").textContent = "Жду «АгроГолос»";
+    }
+
+    function armCommandWindow() {
+      state.awaitingCommand = true;
+      clearTimeout(state.awaitingTimer);
+      el("modeBadge").textContent = "Слушаю ЦУ (20 сек)";
+      state.awaitingTimer = setTimeout(clearAwaitingWindow, 20000);
+    }
+
+    function openPending(cmd) {
+      state.awaitingCommand = false;
+      clearTimeout(state.awaitingTimer);
+      state.pending = cmd;
+      state.confirmReadyAt = Date.now() + 2000;
+      el("editTarget").value = cmd.target;
+      el("editTask").value = cmd.task;
+      el("editDeadline").value = cmd.deadline;
+      el("editPriority").value = cmd.priority;
+      el("pendingBox").classList.add("active");
+      el("modeBadge").textContent = "Жду «хорошо», «перезаписать» или «отмена»";
+      speak(
+        `Проверяю: объект ${cmd.target}, задача ${cmd.task}, срок ${cmd.deadline}. Записывать?`,
+        "confirm"
+      );
+    }
+
+    function commitPending() {
+      if (!state.pending) return;
+      state.lastActionAt = Date.now();
+      const target = el("editTarget").value.trim() || "Не указан";
+      const task = el("editTask").value.trim();
+      const deadline = el("editDeadline").value.trim() || "Не указан";
+      const priority = el("editPriority").value;
+      if (!task) return;
+
+      const nextId = state.tasks.reduce((m, t) => Math.max(m, t.id), 0) + 1;
+      const status = el("onlineToggle").checked ? "Отправлено" : "В очереди (офлайн)";
+      state.tasks.unshift({ id: nextId, target, task, deadline, priority, status });
+      saveTasks();
+      renderTasks();
+
+      state.pending = null;
+      el("pendingBox").classList.remove("active");
+      el("modeBadge").textContent = "Жду «АгроГолос»";
+      speak(`Порядок, задача номер ${nextId} записана. Статус: ${status}.`, "saved");
+      resetRecognitionSession();
+    }
+
+    function rewritePending() {
+      state.lastActionAt = Date.now();
+      state.pending = null;
+      el("pendingBox").classList.remove("active");
+      armCommandWindow();
+      speak("Хорошо, диктуй задачу заново.");
+      resetRecognitionSession();
+    }
+
+    function cancelPending() {
+      state.lastActionAt = Date.now();
+      state.pending = null;
+      el("pendingBox").classList.remove("active");
+      clearAwaitingWindow();
+      speak("Отменил. Позови «АгроГолос», когда будешь готов.", "cancel");
+      resetRecognitionSession();
+    }
+
+    function isSelfEcho(norm) {
+      if (!norm || !state.lastSpokenNorm) return false;
+      if (state.lastSpokenNorm.includes(norm)) return true;
+      const words = norm.split(" ").filter((w) => w.length >= 3);
+      if (!words.length || !state.lastSpokenTokens.length) return false;
+      const hits = words.filter((w) => state.lastSpokenTokens.includes(w)).length;
+      return hits / words.length >= 0.6;
+    }
+
+    function checkPendingDecision(norm) {
+      const wake = extractWake(norm);
+      const checkText = (wake.matched ? wake.after : norm).trim();
+      if (!checkText) return null;
+
+      if (REWRITE_PATTERNS.some((re) => re.test(checkText))) return "rewrite";
+      if (CANCEL_PATTERNS.some((re) => re.test(checkText))) return "cancel";
+      if (CONFIRM_PHRASES.some((re) => re.test(checkText))) return "confirm";
+      return null;
+    }
+
+    function handleInterim(rawText) {
+      if (!state.pending) return;
+      const norm = normalizeText(rawText);
+      if (!norm || norm === state.lastInterimNorm || isSelfEcho(norm)) return;
+      state.lastInterimNorm = norm;
+
+      const decision = checkPendingDecision(norm);
+      if (decision !== "rewrite" && decision !== "cancel") return;
+
+      clearTimeout(state.interimDecisionTimer);
+      state.interimDecisionTimer = setTimeout(() => {
+        if (!state.pending) return;
+        if (decision === "rewrite") rewritePending();
+        if (decision === "cancel") cancelPending();
+      }, 350);
+    }
+
+    function handlePhrase(rawText) {
+      if (Date.now() - state.lastActionAt < 700) return;
+      const norm = normalizeText(rawText);
+      if (!norm || isSelfEcho(norm)) return;
+      el("heardBox").textContent = `Слышу сейчас: ${rawText}`;
+
+      if (state.pending) {
+        const decision = checkPendingDecision(norm);
+        if (decision === "rewrite") {
+          rewritePending();
+          return;
+        }
+        if (decision === "cancel") {
+          cancelPending();
+          return;
+        }
+        if (decision === "confirm") {
+          if (Date.now() < state.confirmReadyAt) {
+            log("Дослушайте переспрос и повторите «хорошо».");
+            return;
+          }
+          commitPending();
+          return;
+        }
+        log("Черновик открыт: скажите «хорошо», «перезаписать» или «отмена».");
+        return;
+      }
+
+      const wake = extractWake(norm);
+      if (wake.matched) {
+        if (!wake.after) {
+          armCommandWindow();
+          speak("Слушаю, диктуй ЦУ.");
+          return;
+        }
+        if (/погод/.test(wake.after)) {
+          reportWeather();
+          return;
+        }
+        const parsed = parseCommandBody(wake.after);
+        if (!parsed) {
+          armCommandWindow();
+          speak("Не разобрал задачу. Повтори, что и где сделать.");
+          return;
+        }
+        openPending(parsed);
+        return;
+      }
+
+      if (state.awaitingCommand) {
+        if (CANCEL_PATTERNS.some((re) => re.test(norm))) {
+          clearAwaitingWindow();
+          return;
+        }
+        if (/погод/.test(norm)) {
+          clearAwaitingWindow();
+          reportWeather();
+          return;
+        }
+        const parsed = parseCommandBody(norm);
+        if (looksLikeTask(parsed)) openPending(parsed);
+      }
+    }
+
+    function renderTasks() {
+      const q = normalizeText(el("searchInput").value);
+      const statusFilter = el("statusFilter").value;
+      const tbody = el("taskBody");
+      tbody.innerHTML = "";
+
+      const filtered = state.tasks.filter((t) => {
+        if (statusFilter !== "all" && t.status !== statusFilter) return false;
+        if (!q) return true;
+        return normalizeText(`${t.target} ${t.task} ${t.deadline}`).includes(q);
+      });
+
+      for (const t of filtered) {
+        const tr = document.createElement("tr");
+        const pillClass = t.status === "Отправлено" ? "ok" : "warn";
+        tr.innerHTML = `
+          <td>${t.id}</td>
+          <td>${escapeHtml(t.target)}</td>
+          <td>${escapeHtml(t.task)}</td>
+          <td>${escapeHtml(t.deadline)}</td>
+          <td>${escapeHtml(t.priority)}</td>
+          <td><span class="pill ${pillClass}">${escapeHtml(t.status)}</span></td>
+          <td><button class="small" data-del="${t.id}">Удалить</button></td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function syncOfflineQueue() {
+      if (!el("onlineToggle").checked) return;
+      fetchWeather();
+      let count = 0;
+      for (const t of state.tasks) {
+        if (t.status === "В очереди (офлайн)") {
+          t.status = "Отправлено";
+          count += 1;
+        }
+      }
+      if (count) {
+        saveTasks();
+        renderTasks();
+        log(`Связь вернулась: отправил задач из очереди — ${count}.`);
+      }
+    }
+
+    function scheduleRestart(delayMs = 500) {
+      if (state.blockedByPolicy) return;
+      clearTimeout(state.restartTimer);
+      state.restartTimer = setTimeout(() => {
+        if (!state.listening && !state.blockedByPolicy) startHandsFree();
+      }, delayMs);
+    }
+
+    function setupRecognition() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        setMicPill("Нужен Chrome или Edge", true);
+        return;
+      }
+      const rec = new SR();
+      rec.lang = "ru-RU";
+      rec.interimResults = true;
+      rec.continuous = true;
+
+      rec.onstart = () => {
+        state.listening = true;
+        state.blockedByPolicy = false;
+        state.lastResultAt = Date.now();
+        setMicPill(state.speaking ? "Говорю (эхо-фильтр)" : "Микрофон: слушаю", state.speaking);
+      };
+
+      rec.onresult = (event) => {
+        state.lastResultAt = Date.now();
+        if (state.speaking || Date.now() < state.muteUntil) return;
+        let finalText = "";
+        let interimText = "";
+        for (let i = event.resultIndex; i < event.results.length; i += 1) {
+          const chunk = event.results[i][0].transcript;
+          if (event.results[i].isFinal) finalText += chunk;
+          else interimText += chunk;
+        }
+        if (interimText) {
+          el("heardBox").textContent = `Слышу сейчас: ${interimText}`;
+          handleInterim(interimText);
+        }
+        if (finalText.trim()) handlePhrase(finalText.trim());
+      };
+
+      rec.onerror = (event) => {
+        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+          state.blockedByPolicy = true;
+          setMicPill("Разрешите микрофон и кликните по странице", true);
+          return;
+        }
+        if (event.error !== "no-speech" && event.error !== "aborted") {
+          log(`Микрофон: ${event.error}`);
+        }
+        scheduleRestart(600);
+      };
+
+      rec.onend = () => {
+        state.listening = false;
+        if (!state.blockedByPolicy) scheduleRestart(350);
+      };
+
+      state.recognition = rec;
+    }
+
+    function startHandsFree() {
+      if (!state.recognition) setupRecognition();
+      if (!state.recognition || state.listening) return;
+      try {
+        state.recognition.start();
+      } catch {
+        scheduleRestart(800);
+      }
+    }
+
+    setInterval(() => {
+      if (!state.blockedByPolicy && !state.listening) {
+        startHandsFree();
+      }
+    }, 3000);
+
+    function exportCsv() {
+      const header = ["ID", "Объект", "ЦУ", "Срок", "Приоритет", "Статус"];
+      const rows = state.tasks.map((t) => [t.id, t.target, t.task, t.deadline, t.priority, t.status]);
+      const csv = [header, ...rows]
+        .map((r) => r.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(";"))
+        .join("\r\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "agrogolos_tasks.csv";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function syncControls() {
+      el("citySelect").value = state.settings.city || "perm";
+      el("pitchRange").value = state.settings.pitch;
+      el("rateRange").value = state.settings.rate;
+      el("bassRange").value = state.settings.bass;
+      el("clipRateRange").value = state.settings.clipRate;
+      el("pitchVal").textContent = Number(state.settings.pitch).toFixed(2);
+      el("rateVal").textContent = Number(state.settings.rate).toFixed(2);
+      el("bassVal").textContent = `+${state.settings.bass} дБ`;
+      el("clipRateVal").textContent = `${Number(state.settings.clipRate).toFixed(2)}x`;
+    }
+
+    document.addEventListener("pointerdown", () => {
+      unlockAudio();
+      if (state.blockedByPolicy) {
+        state.blockedByPolicy = false;
+        startHandsFree();
+      }
+    });
+
+    el("openSettingsBtn").addEventListener("click", () => el("settingsModal").classList.add("open"));
+    el("closeSettingsBtn").addEventListener("click", () => el("settingsModal").classList.remove("open"));
+    el("settingsModal").addEventListener("click", (e) => {
+      if (e.target === el("settingsModal")) el("settingsModal").classList.remove("open");
+    });
+
+    el("citySelect").addEventListener("change", () => {
+      state.settings.city = el("citySelect").value;
+      saveSettings();
+      fetchWeather();
+    });
+    el("refreshWeatherBtn").addEventListener("click", fetchWeather);
+
+    el("onlineToggle").addEventListener("change", syncOfflineQueue);
+    el("searchInput").addEventListener("input", renderTasks);
+    el("statusFilter").addEventListener("change", renderTasks);
+    el("exportCsvBtn").addEventListener("click", exportCsv);
+
+    el("taskBody").addEventListener("click", (e) => {
+      const id = Number(e.target.dataset.del);
+      if (!id) return;
+      state.tasks = state.tasks.filter((t) => t.id !== id);
+      saveTasks();
+      renderTasks();
+    });
+
+    ["pitchRange", "rateRange", "bassRange", "clipRateRange"].forEach((id) => {
+      el(id).addEventListener("input", () => {
+        state.settings.pitch = Number(el("pitchRange").value);
+        state.settings.rate = Number(el("rateRange").value);
+        state.settings.bass = Number(el("bassRange").value);
+        state.settings.clipRate = Number(el("clipRateRange").value);
+        syncControls();
+        saveSettings();
+      });
+    });
+
+    el("voiceSelect").addEventListener("change", () => {
+      state.settings.voiceName = el("voiceSelect").value;
+      saveSettings();
+    });
+
+    document.querySelectorAll("input[data-clip]").forEach((input) => {
+      input.addEventListener("change", () => {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        const key = input.dataset.clip;
+        if (state.clips[key]) URL.revokeObjectURL(state.clips[key]);
+        state.clips[key] = URL.createObjectURL(file);
+        el(`status-${key}`).textContent = `Загружен: ${file.name}`;
+      });
+    });
+
+    if ("speechSynthesis" in window) {
+      loadVoices();
+      speechSynthesis.onvoiceschanged = loadVoices;
+    }
+    syncControls();
+    renderWeatherBadge();
+    fetchWeather();
+    renderTasks();
+    setupRecognition();
+    startHandsFree();
+  </script>
+</body>
+</html>
